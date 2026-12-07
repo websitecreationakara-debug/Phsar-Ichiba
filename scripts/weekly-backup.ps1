@@ -7,13 +7,22 @@
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$ProjectDir = "D:\Ecommerce\Phsar Ichiba"
+$ProjectDir = "D:\Website\Ecommerce Website\Phsar Ichiba"
 $BackupDir = "D:\Backups\phsar-ichiba"
 $RetentionWeeks = 8
 $Rclone = "C:\Users\Demo\.project-tracker\bin\rclone.exe"
 $DriveRemote = "gdrive:Backups/Phsar Ichiba"
 $Date = Get-Date -Format "yyyy-MM-dd"
 $LogFile = Join-Path $BackupDir "backup.log"
+
+# Pin the Cloudflare account via API token (see .env.deploy) so this doesn't
+# silently break if `wrangler login`'s ambient session gets switched to a
+# different project's account (e.g. LOKA) between scheduled runs.
+Get-Content (Join-Path $ProjectDir ".env.deploy") | ForEach-Object {
+  if ($_ -match '^\s*([A-Z_][A-Z0-9_]*)=(.*)$') {
+    [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2])
+  }
+}
 
 function Log($msg) {
   $line = "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] $msg"

@@ -5,7 +5,7 @@
 # if the machine is off or logged out at trigger time.
 
 $TaskName = "PhsarIchiba-WeeklyBackup"
-$ScriptPath = "D:\Ecommerce\Phsar Ichiba\scripts\weekly-backup.ps1"
+$ScriptPath = "D:\Website\Ecommerce Website\Phsar Ichiba\scripts\weekly-backup.ps1"
 
 $Action = New-ScheduledTaskAction -Execute "powershell.exe" `
   -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$ScriptPath`""
