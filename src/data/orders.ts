@@ -148,6 +148,17 @@ export const createOrder = createServerFn({ method: "POST" })
     const rawItems = Array.isArray(data.items) ? data.items : [];
     if (rawItems.length === 0) throw new Error("Your cart is empty");
 
+    // SECURITY: the store doesn't operate on Tuesdays. The checkout UI already
+    // hides Tuesday slots/ASAP, but re-check here so a direct API call can't
+    // place a delivery order for that day. Parsed as UTC midnight so the
+    // weekday doesn't depend on the runtime's timezone.
+    if (data.fulfillment_method !== "pickup") {
+      const dateKey = data.scheduled_at?.trim()?.slice(0, 10) || new Date().toISOString().slice(0, 10);
+      if (new Date(`${dateKey}T00:00:00Z`).getUTCDay() === 2) {
+        throw new Error("We're closed on Tuesdays — please choose a different delivery date.");
+      }
+    }
+
     // SECURITY: never trust client-sent prices or totals. Re-price every line
     // from the DB (matching either a simple product or a variation id) and
     // recompute the total + shipping server-side.

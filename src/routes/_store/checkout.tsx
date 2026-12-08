@@ -24,11 +24,19 @@ const LEAD_MINUTES = 30
 // Matches the site-wide "order before 4pm for same-day delivery" cutoff —
 // ASAP delivery only makes sense while same-day is still fulfillable.
 const SAME_DAY_CUTOFF_HOUR = 16
-const localDate = (dayOffset = 0) => {
+const localDateObj = (dayOffset = 0) => {
   const d = new Date()
   d.setDate(d.getDate() + dayOffset)
+  return d
+}
+const localDate = (dayOffset = 0) => {
+  const d = localDateObj(dayOffset)
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
+// The store doesn't operate on Tuesdays — no delivery slot or ASAP option
+// should ever be offered for that day.
+const CLOSED_WEEKDAY = 2
+const isClosedDay = (dayOffset: 0 | 1) => localDateObj(dayOffset).getDay() === CLOSED_WEEKDAY
 
 // Fixed 2-hour delivery windows — today's remaining afternoon slots, then
 // tomorrow morning through mid-afternoon. This is the store's actual fixed
@@ -53,7 +61,9 @@ const hour12Label = (h: number) => {
 }
 const fixedSlotWindows = (dayLabel: (dayOffset: 0 | 1) => string) => {
   const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes()
-  return FIXED_SLOTS.filter((w) => w.dayOffset !== 0 || w.startHour * 60 >= nowMinutes + LEAD_MINUTES).map(
+  return FIXED_SLOTS.filter(
+    (w) => !isClosedDay(w.dayOffset) && (w.dayOffset !== 0 || w.startHour * 60 >= nowMinutes + LEAD_MINUTES),
+  ).map(
     (w) => ({
       value: `${localDate(w.dayOffset)}T${String(w.startHour).padStart(2, '0')}:00`,
       label: `${dayLabel(w.dayOffset)} ${hour12Label(w.startHour)}-${hour12Label(w.startHour + 2)}`,
@@ -112,7 +122,7 @@ function Checkout() {
   const customerNumberRef = useRef<HTMLInputElement>(null)
   const addressRef = useRef<HTMLInputElement>(null)
   const cityRef = useRef<HTMLInputElement>(null)
-  const asapAvailable = new Date().getHours() < SAME_DAY_CUTOFF_HOUR
+  const asapAvailable = new Date().getHours() < SAME_DAY_CUTOFF_HOUR && !isClosedDay(0)
   const [schedMode, setSchedMode] = useState<'asap' | 'schedule'>(() => (asapAvailable ? 'asap' : 'schedule'))
   const [scheduleSlot, setScheduleSlot] = useState('')
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
