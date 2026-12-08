@@ -389,9 +389,6 @@ function Checkout() {
 
         <section className="space-y-4 rounded-2xl bg-leaf-50 p-6">
           <h2 className="font-display text-lg font-semibold text-ink">{t('checkout.deliveryDetails')}</h2>
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            {t('checkout.closedTuesdayNote')}
-          </p>
 
           <div>
             <label className={labelCls}>{t('checkout.fulfillmentMethod')}</label>
@@ -624,6 +621,9 @@ function Checkout() {
               </span>
             </span>
           </div>
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            {t('checkout.closedTuesdayNote')}
+          </p>
         </section>
 
         <button
