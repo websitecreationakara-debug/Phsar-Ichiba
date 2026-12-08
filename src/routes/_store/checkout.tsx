@@ -234,6 +234,33 @@ function Checkout() {
     reverseGeocode(lat, lng)
   }
 
+  // Pulls coordinates out of a pasted Google Maps URL. Prefers the precise
+  // place-pin pair (`!3d<lat>!4d<lng>`, present when the link points at a
+  // specific marker) over the map's view-center (`@<lat>,<lng>,<zoom>z`),
+  // falling back to a `q=<lat>,<lng>` query param. Short share links
+  // (maps.app.goo.gl/...) have no coordinates in the URL itself and aren't
+  // handled here.
+  const parseGoogleMapsCoords = (text: string): { lat: number; lng: number } | null => {
+    const place = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)
+    if (place) return { lat: Number(place[1]), lng: Number(place[2]) }
+    const at = text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)
+    if (at) return { lat: Number(at[1]), lng: Number(at[2]) }
+    const q = text.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/)
+    if (q) return { lat: Number(q[1]), lng: Number(q[2]) }
+    return null
+  }
+
+  const handleAddressPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const text = e.clipboardData.getData('text')
+    const parsed = parseGoogleMapsCoords(text)
+    if (!parsed) return
+    e.preventDefault()
+    setCoords(parsed)
+    if (addressRef.current) addressRef.current.value = `${parsed.lat.toFixed(6)}, ${parsed.lng.toFixed(6)}`
+    reverseGeocode(parsed.lat, parsed.lng)
+    toast.success(t('checkout.locationSuccess'))
+  }
+
   const captureLocation = () => {
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
@@ -363,7 +390,7 @@ function Checkout() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
       <form onSubmit={placeOrder} className="space-y-6">
         <h1 className="font-display text-2xl font-bold text-ink">{t('checkout.title')}</h1>
 
@@ -466,6 +493,7 @@ function Checkout() {
                   <input
                     ref={addressRef}
                     required
+                    onPaste={handleAddressPaste}
                     placeholder={t('checkout.addressPlaceholder')}
                     className={cn(inputCls, 'min-w-0 flex-1')}
                   />

@@ -32,7 +32,7 @@ function CartPage() {
     <div className="mx-auto max-w-6xl px-4 py-8">
       <h1 className="font-display text-2xl font-bold text-ink">{t('cart.title')}</h1>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
         <ul className="divide-y divide-leaf-100 rounded-2xl border border-leaf-100 bg-white">
           {items.map((item) => {
             const key = itemKey(item)

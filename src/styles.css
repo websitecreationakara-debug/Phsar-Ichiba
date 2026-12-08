@@ -56,6 +56,14 @@ body,
   min-height: 100%;
 }
 
+html {
+  /* Belt-and-braces: clips any element that overflows its container's
+     width (long unbroken text, a flex/grid child without min-width: 0,
+     etc.) instead of letting it widen the whole page and shift content
+     off the right edge on mobile. */
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   background-color: var(--color-cream);

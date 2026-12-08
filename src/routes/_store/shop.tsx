@@ -233,7 +233,7 @@ function Shop() {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
         <aside className="sticky top-24 hidden max-h-[calc(100vh-7rem)] self-start overflow-y-auto pr-1 lg:block">
           {filterPanel}
         </aside>
