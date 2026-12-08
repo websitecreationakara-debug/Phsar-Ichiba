@@ -148,14 +148,14 @@ export const createOrder = createServerFn({ method: "POST" })
     const rawItems = Array.isArray(data.items) ? data.items : [];
     if (rawItems.length === 0) throw new Error("Your cart is empty");
 
-    // SECURITY: the store doesn't operate on Tuesdays. The checkout UI already
-    // hides Tuesday slots/ASAP, but re-check here so a direct API call can't
-    // place a delivery order for that day. Parsed as UTC midnight so the
-    // weekday doesn't depend on the runtime's timezone.
-    if (data.fulfillment_method !== "pickup") {
+    // SECURITY: the store doesn't operate on Tuesdays — no delivery or pickup.
+    // The checkout UI already hides Tuesday slots/ASAP and disables pickup,
+    // but re-check here so a direct API call can't bypass it. Parsed as UTC
+    // midnight so the weekday doesn't depend on the runtime's timezone.
+    {
       const dateKey = data.scheduled_at?.trim()?.slice(0, 10) || new Date().toISOString().slice(0, 10);
       if (new Date(`${dateKey}T00:00:00Z`).getUTCDay() === 2) {
-        throw new Error("We're closed on Tuesdays — please choose a different delivery date.");
+        throw new Error("We're closed on Tuesdays — no delivery or store pickup that day.");
       }
     }
 

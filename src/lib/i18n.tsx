@@ -50,7 +50,7 @@ const ja = {
   "root.title": "プサール・イチバ — フレッシュマーケット",
   "root.description": "新鮮な野菜・果物・日用食品を毎日収穫し、迅速にお届けします。",
 
-  "bar.delivery": "午後4時までのご注文で当日配送。",
+  "bar.delivery": "毎週火曜日は定休日です（水〜月は16時までのご注文で当日配送）。",
 
   "nav.searchPlaceholder": "野菜、果物などを検索…",
   "nav.all": "すべて",
@@ -144,6 +144,7 @@ const ja = {
   "checkout.delivery": "配送",
   "checkout.pickup": "店舗受け取り",
   "checkout.pickupNote": "店舗でお受け取りいただけます。配送先住所の入力は不要です。",
+  "checkout.closedTuesdayNote": "※ご注意：毎週火曜日は定休日のため、配送および店頭受取はお休みしております。火曜日のご注文は水曜日以降のお届けとなります。",
   "checkout.today": "本日",
   "checkout.tomorrow": "明日",
   "checkout.deliveryTime": "配送時間",
@@ -310,7 +311,7 @@ const en: Dict = {
   "root.title": "Phsar Ichiba — Fresh Market",
   "root.description": "Fresh vegetables, fruit, and everyday groceries, picked daily and delivered fast.",
 
-  "bar.delivery": "Order before 4pm for same-day delivery.",
+  "bar.delivery": "Closed on Tuesdays. Order before 4pm (Wed–Mon) for same-day delivery.",
 
   "nav.searchPlaceholder": "Search fresh vegetables, fruit, and more…",
   "nav.all": "All",
@@ -404,6 +405,7 @@ const en: Dict = {
   "checkout.delivery": "Delivery",
   "checkout.pickup": "Pickup at store",
   "checkout.pickupNote": "Pick up your order at our store — no delivery address needed.",
+  "checkout.closedTuesdayNote": "Note: We are closed on Tuesdays (no delivery or store pickup). Orders placed on Tuesday will be delivered from Wednesday onward.",
   "checkout.today": "Today",
   "checkout.tomorrow": "Tomorrow",
   "checkout.deliveryTime": "Delivery time",

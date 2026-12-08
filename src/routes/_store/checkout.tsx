@@ -123,6 +123,7 @@ function Checkout() {
   const addressRef = useRef<HTMLInputElement>(null)
   const cityRef = useRef<HTMLInputElement>(null)
   const asapAvailable = new Date().getHours() < SAME_DAY_CUTOFF_HOUR && !isClosedDay(0)
+  const pickupAvailable = !isClosedDay(0)
   const [schedMode, setSchedMode] = useState<'asap' | 'schedule'>(() => (asapAvailable ? 'asap' : 'schedule'))
   const [scheduleSlot, setScheduleSlot] = useState('')
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null)
@@ -143,6 +144,10 @@ function Checkout() {
   useEffect(() => {
     if (!asapAvailable && schedMode === 'asap') setSchedMode('schedule')
   }, [asapAvailable, schedMode])
+
+  useEffect(() => {
+    if (!pickupAvailable && fulfillmentMethod === 'pickup') setFulfillmentMethod('delivery')
+  }, [pickupAvailable, fulfillmentMethod])
 
   const applyAddress = (a: Address) => {
     if (nameRef.current) nameRef.current.value = a.recipient_name || user?.name || ''
@@ -384,6 +389,9 @@ function Checkout() {
 
         <section className="space-y-4 rounded-2xl bg-leaf-50 p-6">
           <h2 className="font-display text-lg font-semibold text-ink">{t('checkout.deliveryDetails')}</h2>
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            {t('checkout.closedTuesdayNote')}
+          </p>
 
           <div>
             <label className={labelCls}>{t('checkout.fulfillmentMethod')}</label>
@@ -397,9 +405,10 @@ function Checkout() {
                 <button
                   key={opt.key}
                   type="button"
+                  disabled={opt.key === 'pickup' && !pickupAvailable}
                   onClick={() => setFulfillmentMethod(opt.key)}
                   className={cn(
-                    'flex min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition',
+                    'flex min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40',
                     fulfillmentMethod === opt.key
                       ? 'border-leaf-600 bg-leaf-100 text-leaf-800'
                       : 'border-leaf-200 text-ink-soft hover:bg-white',
