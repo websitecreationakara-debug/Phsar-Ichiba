@@ -78,9 +78,7 @@ type GuestDetails = {
   name?: string
   email?: string
   phone?: string
-  customer_number?: string
   address?: string
-  city?: string
   lat?: number | null
   lng?: number | null
 }
@@ -119,9 +117,7 @@ function Checkout() {
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
-  const customerNumberRef = useRef<HTMLInputElement>(null)
   const addressRef = useRef<HTMLInputElement>(null)
-  const cityRef = useRef<HTMLInputElement>(null)
   const asapAvailable = new Date().getHours() < SAME_DAY_CUTOFF_HOUR && !isClosedDay(0)
   const pickupAvailable = !isClosedDay(0)
   const [schedMode, setSchedMode] = useState<'asap' | 'schedule'>(() => (asapAvailable ? 'asap' : 'schedule'))
@@ -153,13 +149,11 @@ function Checkout() {
     if (nameRef.current) nameRef.current.value = a.recipient_name || user?.name || ''
     if (phoneRef.current) phoneRef.current.value = a.phone || ''
     if (addressRef.current) addressRef.current.value = a.address || ''
-    if (cityRef.current) cityRef.current.value = a.city || ''
     setCoords(a.location_lat != null && a.location_lng != null ? { lat: a.location_lat, lng: a.location_lng } : null)
   }
   const clearAddressFields = () => {
     if (phoneRef.current) phoneRef.current.value = ''
     if (addressRef.current) addressRef.current.value = ''
-    if (cityRef.current) cityRef.current.value = ''
     setCoords(null)
   }
 
@@ -178,9 +172,7 @@ function Checkout() {
     fill(nameRef, d.name)
     fill(emailRef, d.email)
     fill(phoneRef, d.phone)
-    fill(customerNumberRef, d.customer_number)
     fill(addressRef, d.address)
-    fill(cityRef, d.city)
     if (d.lat != null && d.lng != null) setCoords((c) => c ?? { lat: d.lat!, lng: d.lng! })
   }, [authLoading, user])
 
@@ -192,7 +184,6 @@ function Checkout() {
     if (nameRef.current) nameRef.current.value = a.recipient_name || user.name || ''
     if (phoneRef.current) phoneRef.current.value = a.phone || ''
     if (addressRef.current) addressRef.current.value = a.address || ''
-    if (cityRef.current) cityRef.current.value = a.city || ''
     if (a.location_lat != null && a.location_lng != null) setCoords({ lat: a.location_lat, lng: a.location_lng })
   }, [user, addresses])
 
@@ -231,14 +222,8 @@ function Checkout() {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=en`,
       )
-      const data: {
-        display_name?: string
-        address?: { city?: string; town?: string; village?: string; suburb?: string; county?: string }
-      } = await res.json()
+      const data: { display_name?: string } = await res.json()
       if (data.display_name && addressRef.current) addressRef.current.value = data.display_name
-      const a = data.address ?? {}
-      const city = a.city || a.town || a.village || a.suburb || a.county
-      if (city && cityRef.current) cityRef.current.value = city
     } catch {
       // Geocoding failed — coordinates are still saved; customer can type the address.
     }
@@ -297,9 +282,7 @@ function Checkout() {
           customer_name: customerName,
           customer_email: customerEmail,
           customer_phone: phoneRef.current?.value ?? '',
-          customer_number: customerNumberRef.current?.value.trim() || null,
           address: fulfillmentMethod === 'pickup' ? '' : (addressRef.current?.value ?? ''),
-          city: fulfillmentMethod === 'pickup' ? '' : (cityRef.current?.value ?? ''),
           location_lat: fulfillmentMethod === 'pickup' ? null : (coords?.lat ?? null),
           location_lng: fulfillmentMethod === 'pickup' ? null : (coords?.lng ?? null),
           promo_code: applied?.code ?? null,
@@ -324,9 +307,7 @@ function Checkout() {
         name: customerName,
         email: customerEmail,
         phone: phoneRef.current?.value ?? '',
-        customer_number: customerNumberRef.current?.value.trim() || prev?.customer_number,
         address: fulfillmentMethod === 'pickup' ? prev?.address : (addressRef.current?.value ?? ''),
-        city: fulfillmentMethod === 'pickup' ? prev?.city : (cityRef.current?.value ?? ''),
         lat: fulfillmentMethod === 'pickup' ? (prev?.lat ?? null) : (coords?.lat ?? null),
         lng: fulfillmentMethod === 'pickup' ? (prev?.lng ?? null) : (coords?.lng ?? null),
       })
@@ -339,7 +320,6 @@ function Checkout() {
             recipient_name: customerName,
             phone: phoneRef.current?.value ?? '',
             address: addressRef.current?.value ?? '',
-            city: cityRef.current?.value ?? '',
             location_lat: coords?.lat ?? null,
             location_lng: coords?.lng ?? null,
             is_default: addresses.length === 0,
@@ -469,28 +449,15 @@ function Checkout() {
               <input ref={nameRef} required defaultValue={user?.name ?? ''} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>{t('checkout.email')}</label>
-              <input ref={emailRef} required type="email" defaultValue={user?.email ?? ''} className={inputCls} />
+              <label className={labelCls}>
+                {t('checkout.email')}{' '}
+                <span className="font-normal normal-case text-ink-soft/70">({t('checkout.optional')})</span>
+              </label>
+              <input ref={emailRef} type="email" defaultValue={user?.email ?? ''} className={inputCls} />
             </div>
             <div className="sm:col-span-2">
               <label className={labelCls}>{t('checkout.phone')}</label>
               <input ref={phoneRef} required type="tel" placeholder={t('checkout.phonePlaceholder')} className={inputCls} />
-            </div>
-            <div className="sm:col-span-2">
-              <label className={labelCls}>{t('checkout.customerNumber')}</label>
-              <input
-                ref={customerNumberRef}
-                required
-                inputMode="numeric"
-                pattern="[0-9]*"
-                defaultValue={user?.userNumber ?? ''}
-                onChange={(e) => {
-                  const digitsOnly = e.target.value.replace(/\D/g, '')
-                  if (digitsOnly !== e.target.value) e.target.value = digitsOnly
-                }}
-                placeholder={t('checkout.customerNumberPlaceholder')}
-                className={inputCls}
-              />
             </div>
             {fulfillmentMethod === 'delivery' && (
               <div className="sm:col-span-2">
@@ -526,12 +493,6 @@ function Checkout() {
                 <div className="mt-2">
                   <LocationPicker lat={coords?.lat ?? null} lng={coords?.lng ?? null} onChange={handlePinMoved} />
                 </div>
-              </div>
-            )}
-            {fulfillmentMethod === 'delivery' && (
-              <div className="sm:col-span-2">
-                <label className={labelCls}>{t('checkout.city')}</label>
-                <input ref={cityRef} required className={inputCls} />
               </div>
             )}
             {fulfillmentMethod === 'delivery' && user && selectedAddressId === null && (

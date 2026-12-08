@@ -26,11 +26,11 @@ type OrderItem = {
 type CreateOrderInput = {
   items: { id: string; title: string; qty: number }[];
   customer_name: string;
-  customer_email: string;
+  customer_email?: string | null;
   customer_phone: string;
   customer_number?: string | null;
   address: string;
-  city: string;
+  city?: string | null;
   location_lat?: number | null;
   location_lng?: number | null;
   promo_code?: string | null;
