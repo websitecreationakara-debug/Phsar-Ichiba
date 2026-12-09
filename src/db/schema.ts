@@ -187,6 +187,8 @@ export const orders = sqliteTable('orders', {
   postal_code: text('postal_code'),
   // JSON array of line items, stored as text (parsed/stringified in the app layer).
   items: text('items').notNull().default('[]'),
+  // Free-text delivery instructions / gift message, typed by the customer at checkout.
+  note: text('note'),
   status: text('status').notNull().default('pending'),
   // Courier tracking link (e.g. a Grab delivery URL), set by staff when shipping.
   tracking_url: text('tracking_url'),

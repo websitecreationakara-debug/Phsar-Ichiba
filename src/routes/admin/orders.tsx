@@ -116,6 +116,9 @@ function OrdersAdmin() {
                       🗓️ Scheduled: {o.scheduled_at.replace("T", " ")}
                     </div>
                   )}
+                  {o.note && (
+                    <div className="mt-1 text-xs italic text-ink-soft">📝 {o.note}</div>
+                  )}
                 </td>
                 <td className="px-6 py-3 text-ink">{new Date(o.created_at).toLocaleDateString()}</td>
                 <td className="px-6 py-3">

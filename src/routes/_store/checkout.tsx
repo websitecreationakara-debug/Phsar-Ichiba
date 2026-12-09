@@ -111,6 +111,7 @@ function Checkout() {
   const [submitting, setSubmitting] = useState(false)
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
   const [locating, setLocating] = useState(false)
+  const [note, setNote] = useState('')
   const [code, setCode] = useState('')
   const [applied, setApplied] = useState<{ code: string; type: string; value: number } | null>(null)
   const [checking, setChecking] = useState(false)
@@ -312,6 +313,7 @@ function Checkout() {
           address: fulfillmentMethod === 'pickup' ? '' : (addressRef.current?.value ?? ''),
           location_lat: fulfillmentMethod === 'pickup' ? null : (coords?.lat ?? null),
           location_lng: fulfillmentMethod === 'pickup' ? null : (coords?.lng ?? null),
+          note: note.trim() || null,
           promo_code: applied?.code ?? null,
           scheduled_at: scheduledAt,
           payment_method: 'cod',
@@ -667,6 +669,18 @@ function Checkout() {
               </div>
             )
           })}
+        </div>
+
+        <div className="border-t border-leaf-200 pt-4">
+          <label className={labelCls}>{t('checkout.orderNote')}</label>
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={1000}
+            rows={3}
+            placeholder={t('checkout.orderNotePlaceholder')}
+            className={cn(inputCls, 'mt-1.5 resize-none')}
+          />
         </div>
 
         <div className="border-t border-leaf-200 pt-4">

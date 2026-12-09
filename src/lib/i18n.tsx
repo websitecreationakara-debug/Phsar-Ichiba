@@ -169,6 +169,8 @@ const ja = {
   "checkout.locationSuccess": "位置を指定しました。住所を自動入力しました。",
   "checkout.emptyCart": "カートが空です",
   "checkout.continueShopping": "買い物を続ける",
+  "checkout.orderNote": "ご注文に関するメモ",
+  "checkout.orderNotePlaceholder": "例：配送に関するご要望、ギフトメッセージなど…",
 
   "notFound.title": "ページが見つかりません",
   "notFound.sub": "お探しのページは存在しないか、移動した可能性があります。",
@@ -429,6 +431,8 @@ const en: Dict = {
   "checkout.locationSuccess": "Location pinned — address filled in!",
   "checkout.emptyCart": "Your cart is empty",
   "checkout.continueShopping": "Continue shopping",
+  "checkout.orderNote": "Note for your order",
+  "checkout.orderNotePlaceholder": "e.g. delivery instructions, gift message…",
 
   "notFound.title": "Page not found",
   "notFound.sub": "The page you're looking for doesn't exist or may have moved.",

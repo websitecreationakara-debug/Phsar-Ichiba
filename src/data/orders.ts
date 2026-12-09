@@ -33,6 +33,7 @@ type CreateOrderInput = {
   city?: string | null;
   location_lat?: number | null;
   location_lng?: number | null;
+  note?: string | null;
   promo_code?: string | null;
   scheduled_at?: string | null;
   payment_method?: string | null;
@@ -101,6 +102,7 @@ async function notifyOrderPlaced(row: typeof orders.$inferSelect, items: OrderIt
     postal_code: row.postal_code,
     location_lat: row.location_lat,
     location_lng: row.location_lng,
+    note: row.note,
     scheduled_at: row.scheduled_at,
     fulfillment_method: row.fulfillment_method,
     created_at: row.created_at,
@@ -325,6 +327,7 @@ export const createOrder = createServerFn({ method: "POST" })
         city: data.city?.trim() || null,
         location_lat: data.location_lat ?? null,
         location_lng: data.location_lng ?? null,
+        note: data.note?.trim().slice(0, 1000) || null,
         scheduled_at: data.scheduled_at?.trim() || null,
         fulfillment_method: fulfillment,
       })

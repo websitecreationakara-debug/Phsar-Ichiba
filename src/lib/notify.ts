@@ -24,6 +24,7 @@ export type OrderNotification = {
   address?: string | null;
   city?: string | null;
   postal_code?: string | null;
+  note?: string | null;
   scheduled_at?: string | null;
   fulfillment_method?: string | null;
   created_at?: string | null;
@@ -173,6 +174,7 @@ export async function notifyNewOrder(order: OrderNotification): Promise<void> {
     isPickup ? "🏪 Store pickup" : `Deliver to: ${shipTo || "—"}`,
     ...(isPickup && schedule ? [`🗓️ Pickup: ${schedule}`] : []),
     ...(!isPickup && mapLink ? [`📍 Map: ${mapLink}`] : []),
+    ...(order.note ? [`📝 Note: ${order.note}`] : []),
     "Items:",
     ...order.items.map((i) => `  ${i.qty}× ${itemLabel(i, true)} — $${(i.price * i.qty).toFixed(2)}`),
     `Sub Total: $${subtotal.toFixed(2)}`,
@@ -242,6 +244,7 @@ async function sendEmail(
         ${isPickup ? `<p style="margin:0 0 2px"><strong>🏪 Store pickup</strong></p>` : `<p style="margin:0 0 2px"><strong>Deliver to:</strong> ${escapeHtml(shipTo || "—")}</p>`}
         ${formatSchedule(order.scheduled_at) ? `<p style="margin:0 0 2px"><strong>🗓️ ${isPickup ? "Pickup" : "Scheduled"}:</strong> ${escapeHtml(formatSchedule(order.scheduled_at)!)}</p>` : ""}
         ${!isPickup && mapsUrl(order) ? `<p style="margin:0 0 16px"><strong>📍 Location:</strong> <a href="${mapsUrl(order)}">Open in Google Maps</a></p>` : ""}
+        ${order.note ? `<p style="margin:0 0 16px"><strong>📝 Note:</strong> ${escapeHtml(order.note)}</p>` : ""}
         <table style="border-collapse:collapse;width:100%;border-top:1px solid #eee">${rows}</table>
         ${totalsHtml(order)}`);
     await resend.emails.send({
