@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { count, desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { orders, products, product_variations, promotions, promo_codes } from "@/db/schema";
 import { applyPromo } from "@/lib/promotions";
 import { promoCodeDiscount } from "@/lib/promo-code";
 import { notifyNewOrder, notifyOrderShipped } from "@/lib/notify";
+import { clientIp, enforceRateLimit } from "@/lib/rate-limit";
 import {
   getSessionUser,
   requireAdmin,
@@ -142,6 +144,12 @@ export const listOrders = createServerFn({ method: "GET" }).handler(async () => 
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((d: CreateOrderInput) => d)
   .handler(async ({ data }) => {
+    // Unauthenticated (guest checkout is allowed) and otherwise unthrottled —
+    // without this, a script can spam order creation to spam notifications/
+    // inventory or probe exact live stock counts via the error messages below.
+    // 8 orders/10min per IP comfortably covers a real shopper retrying checkout.
+    await enforceRateLimit(`order:${clientIp(getRequest())}`, 8, 10 * 60_000);
+
     // Guest checkout: a session is optional. Logged-in orders are stamped with
     // the user id; guest orders carry null and rely on the typed contact fields.
     const user = await getSessionUser();
